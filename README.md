@@ -27,6 +27,10 @@ This repository started as a single exploratory notebook:
 notebooks/legacy/FinalNeuroAFNISmoothData.ipynb
 ```
 
+Legacy Colab source:
+
+- https://colab.research.google.com/drive/17TkA3qhbAAk6IyKxiUh-8bECev_qkOAS
+
 It has now been refactored into a cleaner project structure:
 
 - reusable package code under `src/brain_activity_predictor`
