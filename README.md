@@ -8,10 +8,6 @@
 [![DataLad](https://img.shields.io/badge/DataLad-dataset%20management-purple.svg)](https://www.datalad.org/)
 [![Optuna](https://img.shields.io/badge/Optuna-hyperparameter%20search-orange.svg)](https://optuna.org/)
 
-<p align="center">
-  <img src="assets/NN.png" alt="Temporal conditioning architecture sketch" width="720" />
-</p>
-
 > 🔬 A cleaned, scriptable research pipeline for predicting Schaefer-parcellated brain activity from narrative transcript embeddings and autoregressive fMRI context.
 
 ## 📌 Overview
@@ -401,43 +397,9 @@ states are treated as temporal channels, compressed through an encoder, fused
 with text-derived conditioning vectors, and then decoded back to one prediction
 per parcel.
 
-```mermaid
-flowchart TD
-    Brain["Brain history<br/>B x 4 x 400"] --> EncTop["Encoder top<br/>Conv1dBlock<br/>4 -> 64 channels<br/>length 400"]
-    EncTop --> Pool1["MaxPool1d<br/>length 400 -> 200"]
-    Pool1 --> EncMid["Encoder mid<br/>Conv1dBlock<br/>64 -> 128 channels<br/>length 200"]
-    EncMid --> Pool2["MaxPool1d<br/>length 200 -> 100"]
-    Pool2 --> Bottleneck["Bottleneck<br/>Conv1dBlock<br/>128 -> 256 channels<br/>length 100"]
-
-    Text["Text lags<br/>B x 5 x 768"] --> Flat["Flatten<br/>B x 3840"]
-    Flat --> TextMLP["EmbeddingMLP<br/>text conditioning"]
-    TextMLP --> CZ["c_z<br/>256 channels"]
-    TextMLP --> CD1["c_dec1<br/>256 channels"]
-    TextMLP --> CD2["c_dec2<br/>128 channels"]
-    TextMLP --> CTOP["c_top<br/>64 channels"]
-
-    CZ --> AddZ["Add text condition"]
-    Bottleneck --> AddZ
-    CD1 --> AddDec1["Add decoder condition"]
-    AddZ --> AddDec1
-    AddDec1 --> Up1["ConvTranspose1d<br/>256 -> 128<br/>length 100 -> 200"]
-    EncMid --> Skip1["Skip connection"]
-    Up1 --> Cat1["Concat with mid skip"]
-    Skip1 --> Cat1
-    Cat1 --> DecMid["Decoder mid<br/>Conv1dBlock<br/>256 -> 128"]
-    CD2 --> AddDec2["Add text condition"]
-    DecMid --> AddDec2
-
-    AddDec2 --> Up2["ConvTranspose1d<br/>128 -> 64<br/>length 200 -> 400"]
-    EncTop --> Skip2["Skip connection"]
-    Up2 --> Cat2["Concat with top skip"]
-    Skip2 --> Cat2
-    Cat2 --> DecTop["Decoder top<br/>Conv1dBlock<br/>128 -> 64"]
-    CTOP --> AddTop["Add text condition"]
-    DecTop --> AddTop
-    AddTop --> Head["Final Conv1d<br/>64 -> 1"]
-    Head --> Out["Predicted brain activity<br/>B x 400"]
-```
+<p align="center">
+  <img src="assets/NN.png" alt="Temporal conditioning architecture sketch" width="720" />
+</p>
 
 ### 🚀 Why The Neural Network Is Promising
 
