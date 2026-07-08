@@ -1,4 +1,4 @@
-# Brain Activity Predictor
+# 🧠 Brain Activity Predictor
 
 ### Narrative-to-fMRI encoding pipeline with transcript embeddings, Schaefer parcels, HRF alignment, ridge baselines, and streaming neural predictors
 
@@ -8,15 +8,22 @@
 [![DataLad](https://img.shields.io/badge/DataLad-dataset%20management-purple.svg)](https://www.datalad.org/)
 [![Optuna](https://img.shields.io/badge/Optuna-hyperparameter%20search-orange.svg)](https://optuna.org/)
 
-> A cleaned, scriptable research pipeline for predicting Schaefer-parcellated brain activity from narrative transcript embeddings and autoregressive fMRI context.
+<p align="center">
+  <img src="assets/NN.png" alt="Temporal conditioning architecture sketch" width="720" />
+</p>
 
-## Overview
+> 🔬 A cleaned, scriptable research pipeline for predicting Schaefer-parcellated brain activity from narrative transcript embeddings and autoregressive fMRI context.
+
+## 📌 Overview
 
 **Brain Activity Predictor** is a neuroencoding workflow built around the
-Narratives fMRI dataset. It takes story transcripts, extracts contextual
-word-level GPT-2 embeddings, aligns them to fMRI repetition-time bins, estimates
-run-specific hemodynamic lag profiles, and trains/evaluates models that predict
-400 Schaefer cortical parcel activations.
+Narratives fMRI dataset. The public Narratives release is described in
+[Scientific Data](https://www.nature.com/articles/s41597-021-01033-3) [1] and
+hosted as [OpenNeuro ds002345](https://openneuro.org/datasets/ds002345/versions/1.1.4) [2].
+It takes story transcripts, extracts contextual word-level GPT-2 embeddings [5],
+aligns them to fMRI repetition-time bins, estimates run-specific hemodynamic lag
+profiles, and trains/evaluates models that predict 400 Schaefer cortical parcel
+activations [3][4].
 
 This repository started as a single exploratory notebook:
 
@@ -36,7 +43,7 @@ The project deliberately avoids interactive plotting in the maintained code.
 When the pipeline creates a photo, plot, heatmap, contact sheet, Optuna chart,
 or training curve, it saves it to disk.
 
-## What This Project Does
+## 🔬 What This Project Does
 
 The pipeline is designed to answer a focused modeling question:
 
@@ -46,9 +53,13 @@ The pipeline is designed to answer a focused modeling question:
 The current implementation supports:
 
 - DataLad-based Narratives dataset retrieval
-- Schaefer 2018 400-ROI cortical parcellation
+- Schaefer 2018 400-ROI cortical parcellation, following the
+  [Schaefer et al. 2018 atlas paper](https://academic.oup.com/cercor/article/28/9/3095/3978804) [3]
+  and [Nilearn atlas documentation](https://nilearn.github.io/dev/modules/description/schaefer_2018.html) [4]
 - transcript JSON to CSV conversion
-- word-level contextual GPT-2 embedding extraction
+- word-level contextual GPT-2 embedding extraction, following the GPT-2
+  architecture introduced in
+  [Language Models are Unsupervised Multitask Learners](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) [5]
 - empirical FIR HRF lag estimation per run
 - TR-level feature/target dataset construction
 - dataset integrity checks and saved similarity heatmaps
@@ -58,7 +69,7 @@ The current implementation supports:
 - bottleneck MLP/brain-history neural model
 - Optuna search over streaming Temporal U-Net training settings
 
-## Honest Status
+## ⚠️ Honest Status
 
 This is a cleaned research pipeline, not a packaged clinical or production
 system. The legacy notebook produced encouraging modeling metrics, and those
@@ -70,13 +81,13 @@ runtime dependencies were not available locally.
 The results should be read as **promising notebook-era experimental results**,
 not final claims about general neuroscience performance.
 
-## Results Snapshot From The Legacy Notebook
+## 📊 Results Snapshot From The Legacy Notebook
 
 The following metrics were extracted from
 `notebooks/legacy/FinalNeuroAFNISmoothData.ipynb`. They are real outputs from
 the notebook, reported here with careful wording.
 
-### Data Integrity
+### ✅ Data Integrity
 
 | Metric | Reported Value | Interpretation |
 |--------|----------------|----------------|
@@ -100,7 +111,7 @@ That is a strong practical signal for the data-preparation phase: the resulting
 dataset had no missing values, matched the expected 400-ROI target space, and
 preserved enough variance to support downstream modeling.
 
-### Schaefer Parcellation Check
+### 🧩 Schaefer Parcellation Check
 
 The notebook loaded the Schaefer 2018 atlas with 400 parcels plus background:
 
@@ -113,7 +124,7 @@ The `401` label count is expected from Nilearn when the background label is
 included. The pipeline removes the background label where needed so the atlas
 metadata aligns with the 400 model targets.
 
-### Network Coverage
+### 🗺️ Network Coverage
 
 The notebook confirmed that the ROI network metadata matched the 400-column
 brain target matrix:
@@ -132,7 +143,7 @@ brain target matrix:
 This gives the project a useful interpretability layer: ROI-wise correlations
 can be grouped into recognized large-scale cortical networks.
 
-### Baseline Held-Out Story Evaluation
+### 📈 Baseline Held-Out Story Evaluation
 
 The notebook ran a direct held-out-story encoding sanity check using a ridge
 model with `alpha=1000.0`, holding out the story `pieman`.
@@ -149,7 +160,7 @@ correlation in that held-out split, with a mean correlation high enough to
 justify the more structured LOSO experiments. It is still one partition, so the
 LOSO results below are the stronger reference.
 
-### Leave-One-Story-Out RidgeCV
+### 🧪 Leave-One-Story-Out RidgeCV
 
 The notebook evaluated a multi-output RidgeCV pipeline across three unique
 tasks/stories: `lucy`, `pieman`, and `tunnel`.
@@ -173,7 +184,7 @@ ROIs." This README keeps the number but states the threshold explicitly: it is a
 useful modeling threshold from the notebook, not a replacement for a corrected
 statistical significance test.
 
-### Leave-One-Story-Out Kernel Ridge
+### 🧪 Leave-One-Story-Out Kernel Ridge
 
 The notebook also evaluated a nonlinear RBF kernel ridge model with inner-story
 hyperparameter tuning.
@@ -197,7 +208,7 @@ The kernel model edged the linear RidgeCV result on grand mean correlation
 the feature construction is already carrying substantial predictive signal, and
 the nonlinear model did not radically change the outcome in this notebook run.
 
-### Temporal U-Net Shape Verification
+### 🔎 Temporal U-Net Shape Verification
 
 The notebook verified the neural predictor output shape:
 
@@ -210,7 +221,7 @@ Output shape:        torch.Size([100, 400])
 That confirms the Temporal U-Net maps each sample to the expected 400-parcel
 brain target vector.
 
-### Optuna Streaming Neural Search
+### 🎯 Optuna Streaming Neural Search
 
 The notebook ran a 50-trial Optuna search over the streaming Temporal U-Net
 training schedule.
@@ -231,13 +242,15 @@ with the best notebook score reaching roughly `0.5533`. This is a strong
 experimental signal for the streaming neural setup, though it should be
 revalidated after dependency pinning and end-to-end reruns.
 
-### External Reference Point: Encling Tutorial
+### 🌐 External Reference Point: Encling Tutorial
 
 The main notebook in the
-[`snastase/encling-tutorial`](https://github.com/snastase/encling-tutorial)
+[`snastase/encling-tutorial`](https://github.com/snastase/encling-tutorial) [6]
 repository is a useful reference point because it uses a standard naturalistic
 language encoding setup with word2vec/GPT-2 embeddings, delayed predictors, and
-ridge or banded ridge regression.
+ridge or banded ridge regression. The raw notebook describes the framework as
+mapping linguistic embeddings onto human brain activity and estimating encoding
+models with banded ridge regression for left-out prediction.
 
 In that tutorial notebook, the fMRI ridge example reports:
 
@@ -257,7 +270,7 @@ comparison is useful context: this project is operating in a range that is
 meaningful relative to a well-known encoding tutorial, not merely producing
 tiny correlations on an easy internal check.
 
-## Architecture
+## 🏗️ Architecture
 
 ```mermaid
 flowchart LR
@@ -316,7 +329,7 @@ flowchart LR
     FRAME --> FIGS
 ```
 
-## Data Flow
+## 🔄 Data Flow
 
 ```mermaid
 flowchart TD
@@ -337,9 +350,9 @@ flowchart TD
     K --> N["Temporal U-Net / Optuna"]
 ```
 
-## Modeling Strategy
+## 🤖 Modeling Strategy
 
-### Feature Construction
+### 🧱 Feature Construction
 
 Each TR-level sample contains:
 
@@ -351,7 +364,7 @@ Each TR-level sample contains:
 The code keeps target leakage in mind: brain-history lags use previous TRs and
 do not include the current target vector.
 
-### Linear Baseline
+### 📏 Linear Baseline
 
 The RidgeCV baseline is intentionally strong and simple:
 
@@ -363,13 +376,13 @@ The RidgeCV baseline is intentionally strong and simple:
 This is the best first-line check because it tells us whether the aligned
 features carry broad predictive signal before adding neural-network complexity.
 
-### Kernel Baseline
+### 🌀 Kernel Baseline
 
 The RBF kernel ridge baseline tests whether a nonlinear feature interaction adds
 much over RidgeCV. In the notebook run it produced a slightly higher grand mean
 correlation, but the difference was small.
 
-### Neural Predictor
+### 🧠 Neural Predictor
 
 The Temporal U-Net combines:
 
@@ -381,7 +394,7 @@ The Temporal U-Net combines:
 The Optuna search tunes streaming-training settings such as warmup size,
 streaming chunk size, epochs, and learning rate.
 
-### Temporal U-Net Shape
+### 🧬 Temporal U-Net Shape
 
 The neural model is U-Net-shaped over the 400-parcel axis. The recent brain
 states are treated as temporal channels, compressed through an encoder, fused
@@ -426,7 +439,7 @@ flowchart TD
     Head --> Out["Predicted brain activity<br/>B x 400"]
 ```
 
-### Why The Neural Network Is Promising
+### 🚀 Why The Neural Network Is Promising
 
 The neural model is not automatically better just because it is deeper. It is
 promising here because it matches the structure of the problem more closely
@@ -452,7 +465,7 @@ model dominates under every validation protocol. The next clean experiment
 should evaluate the neural model under the same story-level and subject-level
 splits as the ridge baselines.
 
-## Project Structure
+## 📦 Project Structure
 
 ```text
 BrainActivityPredictor/
@@ -496,7 +509,7 @@ BrainActivityPredictor/
     `-- models/
 ```
 
-## Module Guide
+## 🧭 Module Guide
 
 | Module | Purpose |
 |--------|---------|
@@ -514,7 +527,7 @@ BrainActivityPredictor/
 | `visualization.py` | Centralized save-only plotting utilities |
 | `io_utils.py` | Pickle and directory helpers |
 
-## Setup
+## ⚙️ Setup
 
 Install system dependency for DataLad large-file handling:
 
@@ -540,9 +553,9 @@ pip install -r requirements.txt
 For GPU training, install a PyTorch build that matches your CUDA runtime if the
 default package resolver does not choose the right one.
 
-## Quick Start
+## 🚀 Quick Start
 
-### 1. Download Narratives AFNI Data
+### 1. 📥 Download Narratives AFNI Data
 
 ```bash
 python scripts/download_narratives.py \
@@ -553,7 +566,7 @@ python scripts/download_narratives.py \
 This clones the Narratives dataset and installs/fetches the
 `derivatives/afni-nosmooth` subdataset for the first 25 subjects.
 
-### 2. Convert Transcripts
+### 2. 📝 Convert Transcripts
 
 ```bash
 python scripts/transcripts_to_csv.py \
@@ -564,7 +577,7 @@ python scripts/transcripts_to_csv.py \
 This produces clean word-level CSV files and inserts `<eos>` rows for
 sentence/segment boundaries.
 
-### 3. Extract GPT-2 Embeddings
+### 3. 🧠 Extract GPT-2 Embeddings
 
 ```bash
 python scripts/extract_embeddings.py \
@@ -577,7 +590,7 @@ python scripts/extract_embeddings.py \
 The embedding extractor uses a sliding-window pass to keep long transcripts
 workable while producing one contextual vector per transcript word.
 
-### 4. Save A Schaefer Sanity Figure
+### 4. 🧩 Save A Schaefer Sanity Figure
 
 ```bash
 python scripts/schaefer_sanity_check.py \
@@ -588,7 +601,7 @@ python scripts/schaefer_sanity_check.py \
 This checks that a sample NIfTI file can be parcellated into a TR-by-ROI matrix
 and saves the atlas/time-series diagnostic plot.
 
-### 5. Build The TR-Level Dataset
+### 5. 🏗️ Build The TR-Level Dataset
 
 ```bash
 python scripts/build_dataset.py \
@@ -610,7 +623,7 @@ This step:
 - builds the final TR-level modeling dataframe
 - saves a contact sheet of HRF figures
 
-### 6. Run Dataset Sanity Checks
+### 6. ✅ Run Dataset Sanity Checks
 
 ```bash
 python scripts/sanity_check_dataset.py \
@@ -623,7 +636,7 @@ This reports feature/target dimensions, NaN counts, variance checks, and a
 simple held-out-story ridge sanity score. The text/brain similarity matrices are
 saved as a PNG.
 
-### 7. Run Ridge Baselines
+### 7. 📊 Run Ridge Baselines
 
 Linear RidgeCV:
 
@@ -642,7 +655,7 @@ python scripts/evaluate_ridge.py \
   --output outputs/data/roi_correlations_kernel_ridge.npy
 ```
 
-### 8. Train The Streaming Temporal U-Net
+### 8. 🤖 Train The Streaming Temporal U-Net
 
 ```bash
 python scripts/train_streaming_unet.py \
@@ -657,7 +670,7 @@ python scripts/train_streaming_unet.py \
   --model-output outputs/models/temporal_unet_state.pt
 ```
 
-### 9. Run Optuna Search
+### 9. 🎯 Run Optuna Search
 
 ```bash
 python scripts/optimize_streaming_unet.py \
@@ -675,7 +688,7 @@ This saves:
 - `outputs/figures/optuna_optimization_history.png`
 - `outputs/figures/best_trial_history.png`
 
-## Figure Policy
+## 🖼️ Figure Policy
 
 The maintained package uses a save-only plotting policy:
 
@@ -701,7 +714,7 @@ Expected generated figures include:
 The legacy notebook was also rewritten so its previous interactive plot calls
 save files under `outputs/figures` if the notebook is rerun.
 
-## Reproducibility Notes
+## 🔁 Reproducibility Notes
 
 The original notebook was developed in a Colab-like environment and includes
 some expected notebook-era artifacts:
@@ -715,7 +728,7 @@ The refactor moves those assumptions into scripts and explicit CLI arguments.
 For best reproducibility, keep generated artifacts under `outputs/` and avoid
 hard-coding personal Drive paths in new code.
 
-## Interpretation Guide
+## 🧠 Interpretation Guide
 
 The reported numbers are attractive because they show broad, consistent
 predictive structure across all 400 parcels in the notebook dataset. The
@@ -838,13 +851,20 @@ High-value next steps:
 No explicit license file is currently included. Add one before publishing or
 redistributing the project.
 
-## Citation And Data Credit
+## 📚 Citation And Data Credit
 
 This project uses the Narratives dataset through DataLad and relies on the
-Schaefer 2018 cortical parcellation. Cite the original dataset, atlas, and
-software packages in any report or publication derived from this work.
+Schaefer 2018 cortical parcellation. If you build on this code or report its
+results, cite the upstream dataset, atlas, GPT-2 paper, and tutorial reference:
 
-## Bottom Line
+- [1] Nastase et al., *The “Narratives” fMRI dataset for evaluating models of naturalistic language comprehension*, Scientific Data (2021)
+- [2] OpenNeuro ds002345, Narratives release
+- [3] Schaefer et al., *Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI*, Cerebral Cortex (2018)
+- [4] Nilearn Schaefer 2018 atlas documentation
+- [5] Radford et al., *Language Models are Unsupervised Multitask Learners* (GPT-2)
+- [6] `snastase/encling-tutorial`
+
+## 🎯 Bottom Line
 
 This refactor turns a productive exploratory notebook into a maintainable
 research codebase. The legacy metrics are genuinely encouraging: clean
@@ -853,3 +873,12 @@ the low-to-mid `0.4` range for classical baselines, and a best notebook neural
 search score around `0.5533`. The next step is a clean end-to-end rerun with
 frozen dependencies and saved metric artifacts so these results can move from
 promising notebook evidence to reproducible experiment records.
+
+## 🔗 Source Links
+
+- [1] https://www.nature.com/articles/s41597-021-01033-3
+- [2] https://openneuro.org/datasets/ds002345/versions/1.1.4
+- [3] https://academic.oup.com/cercor/article/28/9/3095/3978804
+- [4] https://nilearn.github.io/dev/modules/description/schaefer_2018.html
+- [5] https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf
+- [6] https://github.com/snastase/encling-tutorial
